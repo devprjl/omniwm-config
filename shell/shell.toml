@@ -1,0 +1,14 @@
+
+[profiles]
+
+[profiles.default]
+center = []
+leading = ["apple-menu", "omniwm", "workspaces"]
+scheme = "tonalSpot"
+theme = "wallpaper"
+trailing = ["stats", "volume", "wifi", "battery-details", "hidden-bar", "notifications", "control-center", "clock"]
+
+[profiles.default.widgets]
+
+[profiles.default.widgets.stats]
+variant = "meters"

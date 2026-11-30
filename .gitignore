@@ -1,0 +1,7 @@
+# backups
+*.bak*
+*.orig
+# bundled by OmniWM, regenerated on every update
+shell/default/
+shell/omniwm.d.luau
+.DS_Store

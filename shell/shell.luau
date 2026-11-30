@@ -1,0 +1,52 @@
+-- Migrated from shell.toml (profiles.default) after the OmniWM Luau config switch.
+return {
+    profiles = {
+        default = {
+            theme = "tokyo-night",
+            leading = { "omniwm", "apple-menu", "workspaces", "media" },
+            center = {},
+            trailing = {
+                "stats",
+                "volume",
+                "wifi",
+                "battery-details",
+                "hidden-bar",
+                "notifications",
+                "control-center",
+                "clock",
+            },
+            priority = {
+                "omniwm",
+                "workspaces",
+                "apple-menu",
+                "clock",
+                "media",
+                "stats",
+                "battery-details",
+                "wifi",
+                "volume",
+                "control-center",
+                "notifications",
+                "hidden-bar",
+            },
+            workspaceBar = {
+                transparentBackground = true,
+                showItemBackgrounds = true,
+                solidBlackBackground = true,
+            },
+            widgets = {
+                stats = { variant = "meters" },
+                workspaces = { compact = true, indicator = "numbers" },
+                -- ["apple-menu"] = { logo = "arch" },
+                -- ["apple-menu"] = { logo = "nixos" },
+                -- ["apple-menu"] = { logo = "debian" },
+                -- ["apple-menu"] = { logo = "fedora" },
+                -- ["apple-menu"] = { logo = "ubuntu" },
+                -- ["apple-menu"] = { logo = "gentoo" },
+                -- ["apple-menu"] = { logo = "tux" },
+                -- ["apple-menu"] = { logo = "freebsd" },
+                -- ["apple-menu"] = { logo = "void" },
+            },
+        },
+    },
+}

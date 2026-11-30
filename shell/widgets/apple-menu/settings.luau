@@ -1,0 +1,10 @@
+return {
+    options = {
+        logo = {
+            type = "choice",
+            title = "Logo",
+            default = "rainbow-apple",
+            choices = { "rainbow-apple", "apple", "arch", "nixos", "debian", "fedora", "ubuntu", "gentoo", "tux", "freebsd", "void" },
+        },
+    },
+}
