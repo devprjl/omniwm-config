@@ -5,7 +5,7 @@ Personal config for OmniWM (tiling WM + scriptable menu-bar "shell" in Luau). No
 ## Layout
 - `settings.luau`: main settings. **Written by the OmniWM Settings UI.** Only make targeted one-line edits; it rejects edits made while its UI is saving.
 - `shell/shell.luau`: bar layout: `leading` / `center` / `trailing` widget lists, `priority` (what survives when the notch side overflows; first = kept longest), theme, per-widget options.
-- `shell/widgets/<name>/init.luau`: **local overrides** of `shell/default/widgets/<name>/`. Deleting a folder restores the stock widget. Current overrides: `apple-menu`, `workspaces`, `stats`, `wifi`, `battery-details`, `media`.
+- `shell/widgets/<name>/init.luau`: **local overrides** of `shell/default/widgets/<name>/`. Deleting a folder restores the stock widget. Current overrides: `apple-menu` (logo = "omarchy"; logo paths in `lib/logos.luau`), `workspaces`, `stats`, `wifi`, `battery-details`, `media`. Also `lib/notification-style.luau` (unread dot on the notifications bell; needs Full Disk Access, which the user granted 2026-12-03).
 - `shell/lib/`: shared code for overrides:
   - `look.luau`: skin (mono text, capsules)
   - `status.luau`: thresholds → colour tokens
@@ -37,6 +37,12 @@ Personal config for OmniWM (tiling WM + scriptable menu-bar "shell" in Luau). No
 - `omniwmctl query shell-widgets` can say "loaded" while a widget fails at render. A ⚠ in the bar means check the `error` field (state "failed").
 - Album-art colours can't become the theme: OmniWM only generates palettes from the wallpaper (`theme = "wallpaper"`). A blurred-cover backdrop was tried and dropped: the user found it too blurry and it left inset edges. Don't bring it back.
 - `ctx.data.power` on this Mac has no `health` or `temperature` (macOS doesn't publish them). Show "n/a" rather than hiding the row.
+- Continuous bar animation costs **WindowServer** CPU, not OmniWM: `loop = {...}` ≈ +5–10%, `marquee = true` ≈ +10–15% (the bar redraws every frame). Measure with `top -pid $(pgrep -x WindowServer)`.
+- Use a one-shot `pulse = { key, duration, dx/dy = {keyframes} }` instead. Keyframes are evenly spaced, relative to the resting `dx`/`dy`, and must end at exactly 0 (else "pulse.dx must end at zero"). It fires only when `key` changes in a live widget, not on reload.
+- A `ui.stack` centres a child wider than itself (`align = "leading"` is ignored). Give the child an explicit `w` and shift it with `dx`.
+- The notch splits the bar. The right side is ~664pt and full, and `priority` decides what drops (lowest first: `scratchpads`, `hidden-bar`, `notifications`). The left side has a little room.
+- Tooltips: `help` is the native macOS tooltip, placed by macOS well below the cursor; it can't be moved. Opening a popout from `onHover` (`ui.popout(ctx)`) as a custom tooltip made the logo impossible to hover (user report, 2026-12-03). What works: `onHover` sets `ctx.state.hovered` and the pill widens to show the text in the bar (`widgets/apple-menu`).
+- OmniWM moves bar pills to new slots instantly. `animate` on a widget's root doesn't make it glide (tested on `workspaces`: frames jump, no in-between). So when a pill changes width, its neighbours jump. Don't animate a pill's `w` either: later widgets draw on top, so a shrinking pill disappears under its neighbour while it animates.
 - Lyrics: `shellPermissions.services.lyrics = true` in `settings.luau`; data in `ctx.data.lyrics` (LRCLIB-style synced lines).
 
 ## Verify a change

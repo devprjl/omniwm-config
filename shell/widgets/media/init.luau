@@ -10,17 +10,47 @@ local media = require("../lib/media")
 local WHITE = "foreground"
 local SOFT = "secondaryForeground"
 local FAINT = "secondaryForeground/0.7"
+local PRESS = { response = 0.18, bounce = 0 }
+
+-- macOS Now Playing often re-publishes without artwork on play/pause, which showed the
+-- fallback icon. Remember the last cover per track and reuse it while it is missing.
+local lastArt = { key = "", art = nil :: string? }
+local function artwork(ctx): string?
+    local playing = ctx.data.media
+    if not playing then
+        return nil
+    end
+    local key = playing.title .. "\0" .. (playing.artist or "")
+    if playing.artwork then
+        lastArt.key, lastArt.art = key, playing.artwork
+        return playing.artwork
+    end
+    if lastArt.key == key then
+        return lastArt.art
+    end
+    return nil
+end
+
+local function clip(key: string, w: number, h: number)
+    return ui.path{ key = key, w = w, h = h, viewBox = { 0, 0, 1, 1 }, d = "M0 0 H1 V1 H0 Z", mask = true }
+end
 
 -- ── Bar ────────────────────────────────────────────────────────────────────────────────────
 
 local function thumb(ctx, scale: number)
     local size = 18 * scale
-    local art = ctx.data.media and ctx.data.media.artwork
+    local art = artwork(ctx)
     if art then
         return ui.image{ image = art, w = size, h = size, radius = 4 * scale }
     end
     return ui.stack{ w = size, h = size, radius = 4 * scale, fill = "foreground/0.08",
         look.glyph{ name = "music.note", size = 10 * scale, color = "secondaryForeground" } }
+end
+
+local function barButton(symbol: string, command: string, scale: number)
+    return ui.stack{ w = 20 * scale, h = 20 * scale, radius = 10 * scale, onClick = command,
+        hover = "foreground/0.10", pressFill = "foreground/0.18", pressScale = 0.85, pressAnimate = PRESS,
+        look.glyph{ name = symbol, size = 10 * scale, weight = "bold", color = "foreground" } }
 end
 
 function render(ctx)
@@ -29,14 +59,23 @@ function render(ctx)
         return ui.box{ w = 0, h = 0 }
     end
     local scale = look.scale(ctx)
-    local props = { gap = 7 * scale, opacity = if m.playing then 1 else 0.55, animate = 0.25, thumb(ctx, scale) }
+    local dim = if m.playing then 1 else 0.55
+    local props = { gap = 7 * scale,
+        ui.stack{ opacity = dim, animate = 0.25, thumb(ctx, scale) } }
     if not ctx.data.bar.style.vertical then
-        local titleW = 150 * scale
-        props[#props + 1] = ui.row{ w = titleW,
+        -- Fixed widths (a resizing pill moves the open panel). Long titles end in "…";
+        -- the full title is in the tooltip. (Scrolling titles cost +10–15% WindowServer CPU.)
+        local titleW = 130 * scale
+        props[#props + 1] = ui.row{ w = titleW, opacity = dim, animate = 0.25,
             look.text{ text = m.title, size = 13 * scale, maxWidth = titleW }, ui.box{ grow = 1 } }
+        props[#props + 1] = ui.row{ gap = 0,
+            barButton("backward.fill", "media previous", scale),
+            barButton(if m.playing then "pause.fill" else "play.fill", m.toggle, scale),
+            barButton("forward.fill", "media next", scale) }
     end
     local button = look.bar(ctx, props)
     button.onClick, button.onRightClick, button.help = ui.popout, m.toggle, m.help
+    button.pressScale, button.pressAnimate = 0.96, PRESS
     return button
 end
 
@@ -52,10 +91,6 @@ local H = LYRICS_H + 14 + 1 + 16 + COVER + 12 + 30 + 4 + CONTROLS_H
 
 local SCROLL = { response = 0.55, bounce = 0 }
 local EASE = { response = 0.4, bounce = 0 }
-
-local function clip(key: string, w: number, h: number)
-    return ui.path{ key = key, w = w, h = h, viewBox = { 0, 0, 1, 1 }, d = "M0 0 H1 V1 H0 Z", mask = true }
-end
 
 local function cover(m, size: number)
     if m.artwork then
@@ -90,6 +125,7 @@ end
 
 local function iconButton(symbol: string, command: string?, size: number, color: string)
     return ui.stack{ w = 36, h = 36, radius = 18, hover = "foreground/0.08", onClick = command,
+        pressFill = "foreground/0.16", pressScale = 0.85, pressAnimate = PRESS,
         opacity = if command then 1 else 0,
         look.glyph{ name = symbol, size = size, weight = "semibold", color = color } }
 end
@@ -97,7 +133,7 @@ end
 -- Symmetric layout: [shuffle] ··· [prev] (PLAY) [next] ··· [repeat] — play is exactly centred.
 local function controls(m)
     local play = ui.stack{ key = "play", w = 44, h = 44, radius = 22, fill = "foreground", onClick = m.toggle,
-        hoverScale = 1.06, pressScale = 0.94, animate = 0.15,
+        hoverScale = 1.06, pressScale = 0.88, pressOpacity = 0.8, pressAnimate = PRESS, animate = 0.15,
         look.glyph{ name = m.playSymbol, size = 18, weight = "bold", color = "background" } }
     return ui.row{ w = INNER, h = CONTROLS_H,
         iconButton("shuffle", if m.shuffle ~= nil then m.shuffleCommand else nil, 14,
@@ -171,6 +207,9 @@ end
 
 function popout(ctx)
     local m = media.model(ctx, false)
+    if m then
+        m.artwork = artwork(ctx)
+    end
     if not m then
         return look.panel(ctx, { w = W + 28,
             ui.stack{ w = W, h = 80, look.text{ text = "Nothing is playing", size = 13, color = "secondaryForeground" } } })

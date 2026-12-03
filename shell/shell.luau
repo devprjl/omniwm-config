@@ -3,7 +3,7 @@ return {
     profiles = {
         default = {
             theme = "tokyo-night",
-            leading = { "omniwm", "apple-menu", "workspaces", "media" },
+            leading = { "omniwm", "apple-menu", "workspaces", "scratchpads", "media" },
             center = {},
             trailing = {
                 "stats",
@@ -28,6 +28,7 @@ return {
                 "control-center",
                 "notifications",
                 "hidden-bar",
+                "scratchpads",
             },
             workspaceBar = {
                 transparentBackground = true,
@@ -37,6 +38,7 @@ return {
             widgets = {
                 stats = { variant = "meters" },
                 workspaces = { compact = true, indicator = "numbers" },
+                ["apple-menu"] = { logo = "omarchy" },
                 -- ["apple-menu"] = { logo = "arch" },
                 -- ["apple-menu"] = { logo = "nixos" },
                 -- ["apple-menu"] = { logo = "debian" },

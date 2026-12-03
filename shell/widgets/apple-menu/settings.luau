@@ -4,7 +4,7 @@ return {
             type = "choice",
             title = "Logo",
             default = "rainbow-apple",
-            choices = { "rainbow-apple", "apple", "arch", "nixos", "debian", "fedora", "ubuntu", "gentoo", "tux", "freebsd", "void" },
+            choices = { "rainbow-apple", "apple", "arch", "omarchy", "nixos", "debian", "fedora", "ubuntu", "gentoo", "tux", "freebsd", "void" },
         },
     },
 }

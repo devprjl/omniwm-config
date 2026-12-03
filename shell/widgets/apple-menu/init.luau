@@ -1,6 +1,6 @@
 -- Local override of the bundled apple-menu widget: a pickable logo for whatever setup you're larping.
 -- Pick the logo in OmniWM Settings (this widget's "Logo" option) or in shell.luau:
---     widgets = { ["apple-menu"] = { logo = "arch" } }
+--     widgets = { ["apple-menu"] = { logo = "omarchy" } }
 -- Clicking always opens the Apple menu. Delete this folder to go back to the stock widget.
 
 local logos = require("../lib/logos")
@@ -9,6 +9,7 @@ local logos = require("../lib/logos")
 local LOGOS = {
     apple = { "apple", "foreground" },
     arch = { "archlinux", "#1793D1" },
+    omarchy = { "omarchy", "#A8CD76" }, -- green of Omarchy's boot logo (default/plymouth/logo.png)
     nixos = { "nixos", "#7EBAE4" },
     debian = { "debian", "#D70A53" },
     fedora = { "fedora", "#51A2DA" },
