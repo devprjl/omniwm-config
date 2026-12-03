@@ -5,7 +5,9 @@ My [OmniWM](https://omniwm.app) setup for macOS: a dwindle tiling layout and a m
 ![bar](screenshots/bar.png)
 
 - **Status-aware icons**: neutral when things are fine; they turn yellow or red only when CPU is busy, memory is under pressure, Wi‑Fi is weak or the battery is low (green while charging).
-- **Now playing**: album art and title in the bar; click for Spotify-style synced lyrics that scroll smoothly, with play/pause, previous and next.
+- **Now playing**: album art, title and previous / play-pause / next buttons right in the bar; click for Spotify-style synced lyrics that scroll smoothly.
+- **Unread notifications**: a dot and count on the bell for notifications you haven't seen yet (needs Full Disk Access for OmniWM).
+- **Battery**: charge, power draw, energy mode and cycle count.
 - **Dev stats**: CPU/GPU temperatures, memory pressure, disk and live network speed, read only when a panel is open (nothing runs in the background).
 
 | Now playing | Dev stats |

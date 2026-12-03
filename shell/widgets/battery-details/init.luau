@@ -43,32 +43,6 @@ local function percentOf(value: number): number
     return if value <= 1 then value * 100 else value
 end
 
--- Energy Mode: shows the current mode; tapping a segment opens System Settings → Battery to change it.
--- (Switching directly would need `sudo pmset`, i.e. running a program; deliberately not done.)
-local MODES = { { "Low Power", "leaf" }, { "Automatic", "dial.medium" }, { "High Power", "bolt" } }
-
-local function energyMode(lowPower: boolean, settings: string, width: number)
-    local inner = width - 24
-    local active = if lowPower then "Low Power" else "Automatic"
-    local segW = (inner - 8) / 3
-    local seg = { w = inner, gap = 4 }
-    for _, mode in MODES do
-        local on = mode[1] == active
-        seg[#seg + 1] = ui.column{ w = segW, h = 46, gap = 4, radius = look.radius(8),
-            fill = if on then "accent/0.18" else "foreground/0.05", hover = look.hover, onClick = settings,
-            help = "Change in System Settings → Battery",
-            look.glyph{ name = mode[2], w = 14, h = 14, color = if on then "accent" else "secondaryForeground" },
-            look.text{ text = mode[1], size = 11, weight = if on then "semibold" else nil,
-                color = if on then nil else "secondaryForeground" } }
-    end
-    return look.group{ w = width, gap = 8,
-        ui.row{ w = inner,
-            look.text{ text = "Energy Mode", size = 11, weight = "medium", color = "secondaryForeground", grow = 1 } },
-        ui.row(seg),
-        look.text{ text = "High Power isn't reported to OmniWM; tap to change in Settings", size = 10,
-            color = "secondaryForeground", maxWidth = inner, lines = 2 } }
-end
-
 function popout(ctx)
     local width = look.width
     local inner = width - 24
@@ -95,27 +69,29 @@ function popout(ctx)
             detail.label, detail.value, inner)
     end
     if power.watts then
-        usage[#usage + 1] = row("bolt", "Power draw", string.format("%.1f W", math.abs(power.watts)), inner)
+        usage[#usage + 1] = row("bolt", "Power Draw", string.format("%.1f W", math.abs(power.watts)), inner)
     end
     if power.adapter and power.source == "ac" then
         usage[#usage + 1] = row("powerplug", "Adapter", string.format("%d W", math.round(power.adapter)), inner)
     end
+    -- Energy mode, read-only. OmniWM only reports Low Power on/off (it can't tell Automatic from
+    -- High Power), so "off" shows as "Standard". Change it via "Battery Settings…" below.
+    usage[#usage + 1] = row(if power.lowPower then "leaf" else "dial.medium", "Energy Mode",
+        if power.lowPower then "Low Power" else "Standard", inner)
     if #usage > 0 then
         rows[#rows + 1] = look.group(usage)
     end
 
-    rows[#rows + 1] = energyMode(power.lowPower == true, m.settings, width)
-
     -- Battery health: cycles, capacity, temperature
     local health = { w = width, gap = 8 }
-    health[#health + 1] = row("arrow.triangle.2.circlepath", "Cycle count",
+    health[#health + 1] = row("arrow.triangle.2.circlepath", "Cycle Count",
         if power.cycles then tostring(power.cycles) else "—", inner)
     local pct = power.health and percentOf(power.health)
     health[#health + 1] = row("heart", "Health", if pct then string.format("%d%%", math.round(pct)) else "n/a", inner,
         if not pct then nil elseif pct < 70 then "error" elseif pct < 80 then "warning" else nil)
     -- macOS on this Mac doesn't publish a battery temperature; say so instead of hiding the row.
     health[#health + 1] = row("thermometer.medium", "Temperature",
-        if power.temperature then string.format("%.1f °C", power.temperature) else "n/a on macOS",
+        if power.temperature then string.format("%.1f °C", power.temperature) else "n/a",
         inner, status.batteryTemp(power.temperature))
     if #health > 0 then
         rows[#rows + 1] = look.group(health)
