@@ -1,6 +1,6 @@
 # OmniWM config
 
-Personal config for OmniWM (tiling WM + scriptable menu-bar "shell" in Luau). Not a git repo.
+Personal config for OmniWM (tiling WM + scriptable menu-bar "shell" in Luau). Git repo; backups (`*.bak*`) and OmniWM's bundled `shell/default/` are gitignored. OmniWM 0.8 reads only `.luau` config; the old `.toml` files were migrated and removed, so don't recreate them.
 
 ## Layout
 - `settings.luau`: main settings. **Written by the OmniWM Settings UI.** Only make targeted one-line edits; it rejects edits made while its UI is saving.

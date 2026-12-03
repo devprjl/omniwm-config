@@ -16,4 +16,6 @@ My [OmniWM](https://omniwm.app) setup for macOS: a dwindle tiling layout and a m
 | **Battery** | **Wi‑Fi** |
 | ![battery](screenshots/battery-details.png) | ![wifi](screenshots/wifi.png) |
 
+Hotkeys: see [HOTKEYS.md](HOTKEYS.md).
+
 Install: clone to `~/.config/omniwm` (or symlink it there) and reload OmniWM. Widget overrides are in `shell/widgets/`; delete a folder to go back to the stock widget.
